@@ -483,7 +483,7 @@ diff --git a/iokit/Kernel/arm/SweetFramebuffer.cpp b/iokit/Kernel/arm/SweetFrame
 +	return iova;
 +}
 +
-+/* Queue the copy of S (frame ID) into a free buffer. False: not taken (no free buffer, no mapping, no GPU). */
++/* Queue the copy of S (surface ID; the swap is fCurSwapID) into a free buffer. False: not taken (no free buffer, no mapping, no GPU). */
 +bool
 +AppleCLCD::gcPresent(SweetSurface *s, uint32_t id)
 +{
@@ -519,11 +519,11 @@ diff --git a/iokit/Kernel/arm/SweetFramebuffer.cpp b/iokit/Kernel/arm/SweetFrame
 +	fGcHeld = s;            /* takes the caller's reference (as fZcHeld does), released when the copy landed */
 +	fGcPend = t;
 +	fGcFence = fence;
-+	fGcId = id;
++	fGcId = fCurSwapID;     /* the swap this frame completes (id is the surface's) */
 +	fGcAbs = mach_absolute_time();
 +	fGcCopies++;
 +	if (fGcCopies == 1) {
-+		IOLog("SWEET FB: first GPU scan-out copy: surface %u -> buffer %d, fence %u\n", s->id, t, fence);
++		IOLog("SWEET FB: first GPU scan-out copy: swap %u, surface %u -> buffer %d, fence %u\n", fGcId, id, t, fence);
 +	}
 +	if (fSwapTimer != NULL) {
 +		fSwapTimer->setTimeoutUS(250);
